@@ -1,0 +1,6 @@
+# Just type the names/patterns of files to ignore
+.env
+venv/
+db.sqlite3
+*.pyc
+__pycache__/

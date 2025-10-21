@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Post Generator - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+        }
+        nav {
+            background: #2563eb;
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav h1 {
+            font-size: 1.5rem;
+        }
+        .nav-buttons a {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            margin-left: 10px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .btn-scrape {
+            background: #10b981;
+            color: white;
+        }
+        .btn-scrape:hover {
+            background: #059669;
+        }
+        .btn-admin {
+            background: #6b7280;
+            color: white;
+        }
+        .btn-admin:hover {
+            background: #4b5563;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        /* Messages */
+        .messages {
+            margin-bottom: 1.5rem;
+        }
+        .message {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        .message.success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+        
+        /* Stats Cards */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        .stat-card h3 {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .stat-card p {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 0;
+        }
+        .stat-card.pending {
+            border-left: 5px solid #f59e0b;
+        }
+        .stat-card.pending p {
+            color: #f59e0b;
+        }
+        .stat-card.approved {
+            border-left: 5px solid #10b981;
+        }
+        .stat-card.approved p {
+            color: #10b981;
+        }
+        .stat-card.rejected {
+            border-left: 5px solid #ef4444;
+        }
+        .stat-card.rejected p {
+            color: #ef4444;
+        }
+        
+        /* Posts Section */
+        .content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .content h2 {
+            margin-bottom: 1.5rem;
+            color: #1f2937;
+            font-size: 1.8rem;
+        }
+        
+        /* Post Card */
+        .post-card {
+            border: 1px solid #e5e7eb;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+        .post-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateX(4px);
+        }
+        .post-card h3 {
+            margin: 0 0 1rem 0;
+            color: #1f2937;
+            font-size: 1.2rem;
+            line-height: 1.5;
+        }
+        .post-card .content-preview {
+            color: #4b5563;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+        .post-card .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .status-approved {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .status-edited {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .post-source {
+            color: #6b7280;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #6b7280;
+        }
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1.5rem;
+            opacity: 0.5;
+        }
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+        .empty-state p {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+        .empty-state .btn {
+            display: inline-block;
+            padding: 0.9rem 2rem;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .empty-state .btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-content">
+            <h1>🤖 Auto Post Generator</h1>
+            <div class="nav-buttons">
+                <a href="{% url 'scrape_feeds' %}" class="btn-scrape">🔄 Scrape Feeds</a>
+                <a href="/admin/" class="btn-admin">⚙️ Admin Panel</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Messages -->
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card pending">
+                <h3>⏳ Pending Review</h3>
+                <p>{{ pending_count }}</p>
+            </div>
+            <div class="stat-card approved">
+                <h3>✅ Approved</h3>
+                <p>{{ approved_count }}</p>
+            </div>
+            <div class="stat-card rejected">
+                <h3>❌ Rejected</h3>
+                <p>{{ rejected_count }}</p>
+            </div>
+        </div>
+
+        <!-- Posts Section -->
+        <div class="content">
+            <h2>📰 Recent Posts</h2>
+            
+            {% if posts %}
+                {% for post in posts %}
+                <div class="post-card">
+                    <h3>{{ post.title }}</h3>
+                    <div class="content-preview">
+                        {{ post.content|truncatewords:40 }}
+                    </div>
+                    <div class="meta">
+                        <span class="status-badge status-{{ post.status }}">
+                            {{ post.get_status_display }}
+                        </span>
+                        <span class="post-source">
+                            📡 {{ post.source_name }} • {{ post.created_at|date:"M d, Y H:i" }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <h3>No Posts Yet</h3>
+                    <p>Click "Scrape Feeds" to start generating posts from RSS feeds</p>
+                    <a href="{% url 'scrape_feeds' %}" class="btn">🚀 Start Scraping</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
